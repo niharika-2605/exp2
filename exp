@@ -1,0 +1,58 @@
+import math
+
+# Metric values
+AV = {"N": 0.85, "A": 0.62, "L": 0.55, "P": 0.20}
+AC = {"L": 0.77, "H": 0.44}
+PR_U = {"N": 0.85, "L": 0.62, "H": 0.27}
+PR_C = {"N": 0.85, "L": 0.68, "H": 0.50}
+UI = {"N": 0.85, "R": 0.62}
+CIA = {"N": 0.00, "L": 0.22, "H": 0.56}
+
+print("CVSS v3.1 Base Score Calculator")
+
+scope = input("Scope (U/C): ").upper()
+av = input("Attack Vector (N/A/L/P): ").upper()
+ac = input("Attack Complexity (L/H): ").upper()
+pr = input("Privileges Required (N/L/H): ").upper()
+ui = input("User Interaction (N/R): ").upper()
+c = input("Confidentiality (N/L/H): ").upper()
+i = input("Integrity (N/L/H): ").upper()
+a = input("Availability (N/L/H): ").upper()
+
+# Privileges Required depends on Scope
+pr_value = PR_C[pr] if scope == "C" else PR_U[pr]
+
+ISS = 1 - ((1 - CIA[c]) * (1 - CIA[i]) * (1 - CIA[a]))
+
+if scope == "U":
+    impact = 6.42 * ISS
+else:
+    impact = 7.52 * (ISS - 0.029) - 3.25 * ((ISS - 0.02) ** 15)
+
+exploitability = 8.22 * AV[av] * AC[ac] * pr_value * UI[ui]
+
+if impact <= 0:
+    base_score = 0
+elif scope == "U":
+    base_score = min(impact + exploitability, 10)
+else:
+    base_score = min(1.08 * (impact + exploitability), 10)
+
+# Round up to one decimal place (CVSS rule)
+base_score = math.ceil(base_score * 10) / 10
+
+print("\nCVSS v3.1 Base Score:", base_score)
+
+# Severity rating
+if base_score == 0:
+    severity = "None"
+elif base_score <= 3.9:
+    severity = "Low"
+elif base_score <= 6.9:
+    severity = "Medium"
+elif base_score <= 8.9:
+    severity = "High"
+else:
+    severity = "Critical"
+
+print("Severity:", severity)
